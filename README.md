@@ -9,7 +9,7 @@ This is why **neoSE** was created: it aims to evoke the legacy of early PHP-base
 
 # 🚀 Updates for the latest version (0.1.0):
 
-Initial version of the project; it is still in a very early stage, but it already supports logging in and displaying a home page containing a block of data.
+Initial version of the project; it's still in a very early stage, but it already supports logging in and displaying a home page containing a block of data.
 
 # 📋 License:
 neoSE is distributed under the GPL-3 license but is provided "as is." Use it at your own risk; the author is not liable for data loss, file corruption, loss of profits, or any other consequences resulting from the use of this software.
