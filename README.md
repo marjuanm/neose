@@ -2,7 +2,7 @@
 **neoSE** is a project inspired by the legacy CMS [**SePortal**](https://web.archive.org/web/20180814144328/http://www.seportal.org/), but written from scratch. Although the original source code was consulted as a reference, the entire system has been redeveloped for several reasons:
 
 - **Security flaws:** Like many CMS platforms from the early 2000s, SePortal proved to be insecure despite its popularity; many such systems were never patched or were left partially abandoned.
-- **Compatibility with modern PHP:** These systems were written for PHP 4 or 5—as was the case with SePortal—and therefore do not function with PHP 7+ or 8+, which are essential for maintaining security and current support.
+- **Compatibility with modern PHP:** These systems were written for PHP 4 or 5—as was the case with SePortal—and can run on PHP 7+ or 8+, which are essential for maintaining security and current support.
 - **Non-responsive design:** SePortal does not adapt well to mobile screens, a fundamental requirement for today’s web.
 
 This is why **neoSE** was created: it aims to evoke the legacy of early PHP-based systems through a fresh, modern approach. It does not reuse any code from the original; instead, it rebuilds the concept from the ground up, seeking to revive the spirit of the CMS platforms from the turn of the century.
