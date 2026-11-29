@@ -7,9 +7,9 @@
 
 This is why **neoSE** was created: it aims to evoke the legacy of early PHP-based systems through a fresh, modern approach. It does not reuse any code from the original; instead, it rebuilds the concept from the ground up, seeking to revive the spirit of the CMS platforms from the turn of the century.
 
-# 🚀 Updates for the latest version (0.1.0):
+# 🚀 Updates for the latest version (0.1.1):
 
-Initial version of the project; it's still in a very early stage, but it already supports logging in and displaying a home page containing a block of data.
+Added a license file for third-party resources integrated into the project, update favicon to add missing pictures.
 
 # 📋 License:
 neoSE is distributed under the GPL-3 license but is provided "as is." Use it at your own risk; the author is not liable for data loss, file corruption, loss of profits, or any other consequences resulting from the use of this software.
