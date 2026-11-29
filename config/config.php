@@ -5,7 +5,7 @@ return [
     'app_name' => 'neoSE',
     'base_url' => '', // Empty autodetection or set '/neoSE'
     'db' => [
-        'host' => '127.0.0.1',
+        'host' => '127.0.0.1', // Or localhost
         'port' => 3306,
         'name' => '',
         'user' => '',
