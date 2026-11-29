@@ -66,7 +66,7 @@
 
 <footer class="footer">
     <div class="container">
-				Powered by <strong>neoSE</strong> 0.1.0<br>
+				Powered by <strong>neoSE</strong> 0.1.1<br>
         <p>&copy; <?PHP
 				
 					$initialyear = 2026;

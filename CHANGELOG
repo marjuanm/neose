@@ -1,0 +1,9 @@
+0.1.1
+
+- Creation of missing icons on the favicon: the icon collection now includes 16x16, 32x32, 48x48, 64x64, 128x128 and 256x256 pixel sizes.
+
+- I attach the RESOURCE_ATTRIBUTIONS.txt file, this contain information about the use external resources on the Project.
+
+0.1.0
+
+- Project initiation: the initial project, written from scratch, was uploaded—though the original source code of SePortal was used as a reference (solely for consultation and general understanding).

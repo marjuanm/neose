@@ -1,0 +1,16 @@
+RESOURCE ATTRIBUTIONS AND LICENSES
+====================================
+
+1. Icon: "kcmdf" (by Everaldo Coelho)
+  - Author / Website: Everaldo Coelho — http://www.everaldo.com/
+  - Source / Links:
+    * GitHub mirror: https://github.com/niko-yanev/crystal-clear
+    * Wikimedia Commons: https://commons.wikimedia.org/wiki/Crystal_Clear
+  - License: GNU Lesser General Public License (LGPL).
+  - Summary of terms:
+    - Use permitted in personal and commercial projects.
+    - Use permitted in digital and printed media.
+    - Valid indefinitely and in perpetuity.
+    - Valid worldwide.
+    - Modifications and derivative works are permitted under LGPL terms.
+    - Requires attribution and compliance with LGPL obligations (such as notice of modifications and availability of corresponding source/icon files when applicable).
