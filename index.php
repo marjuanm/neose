@@ -5,8 +5,8 @@
 	// Autoload
 	spl_autoload_register(function (string $class): void {
     $map = [
-        "Core\\"    => __DIR__ . "/core/",
-        "Modules\\" => __DIR__ . "/modules/",
+        "Core\\"    => __DIR__."/core/",
+        "Modules\\" => __DIR__."/modules/",
     ];
     
 		foreach($map as $prefix => $dir) 
@@ -16,19 +16,21 @@
 			{
 				
 				$rel = substr($class, strlen($prefix));
-        $file = $dir . str_replace("\\", "/", $rel) . ".php";
-        if(is_file($file)) require_once $file;
+        $file = $dir.str_replace("\\", "/", $rel).".php";
+        if(is_file(trim($file))) require_once trim($file);
             
       }
+			
     }
 		
 	});
 
-	$config = require __DIR__ . "/config/config.php";
+	$config = require __DIR__."/config/config.php";
 
 	use Core\Auth;
 	use Core\Database;
 	use Core\Helpers;
+	use Core\Theme;
   use Modules\ArticleModule;
   use Modules\AuthModule;
   use Modules\DownloadModule;
@@ -50,24 +52,43 @@
 	
 	$route = (string)($_GET["r"] ?? "home");
 
-	// Actions
+	// Admin actions
   switch($route) 
 	{
     
 		case "login":
+		
         AuthModule::handleLogin();
+				
+				if(Auth::check()) Helpers::redirect("home");
+        $pageTitle = "Iniciar Sesión - neoSE";
+        $view = __DIR__."/views/login.php";
+
         break;
+
     case "register":
         AuthModule::handleRegister();
         break;
-    case "profile":
+    
+		case "profile":
+		
         AuthModule::handleProfileUpdate();
+				
+				if(!Auth::check()) Helpers::redirect("login");
+        $pageTitle = "Mi Perfil - neoSE";
+        $view = __DIR__."/views/profile.php";
+				
         break;
+
     case "logout":
+		
         Auth::logout();
         Auth::initSession();
         Helpers::setFlash("info", "Has cerrado sesión.");
         Helpers::redirect("home");
+				
+				break;
+				
     case "comment_add":
         ArticleModule::addCommentAjax();
         break;
@@ -89,9 +110,13 @@
 
 	}
 	
-	// Render content
+	// Start theme render content
 	ob_start();
 	
+	// Get current theme
+  Theme::setCurrentTheme("default");
+	
+	// Theme sections actions
 	switch($route) 
 	{
     
@@ -104,25 +129,13 @@
         }
         $comments = ArticleModule::getComments((int)$article["id"]);
         $pageTitle = $article["title"] . " - neoSE";
-        require __DIR__ . "/views/article.php";
-        break;
-
-    case "login":
-        if (Auth::check()) Helpers::redirect("home");
-        $pageTitle = "Iniciar Sesión - neoSE";
-        require __DIR__ . "/views/login.php";
+        $view = getView("article.php", Theme::getCurrentThemeName());
         break;
 
     case "register":
         if (Auth::check()) Helpers::redirect("home");
         $pageTitle = "Registro - neoSE";
-        require __DIR__ . "/views/register.php";
-        break;
-
-    case "profile":
-        if (!Auth::check()) Helpers::redirect("login");
-        $pageTitle = "Mi Perfil - neoSE";
-        require __DIR__ . "/views/profile.php";
+        $view = getView("register.php", Theme::getCurrentThemeName());
         break;
 
     case "admin_articles":
@@ -132,36 +145,48 @@
             "SELECT a.*, c.name AS category_name FROM {articles} a LEFT JOIN {categories} c ON a.category_id = c.id ORDER BY a.created_at DESC"
         );
         $pageTitle = "Gestión de Artículos - neoSE";
-        require __DIR__ . "/views/admin_articles.php";
+        $view = getView("admin_articles.php", Theme::getCurrentThemeName());
         break;
 
     case "downloads":
         $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'download'");
         $downloads = DownloadModule::getAll();
         $pageTitle = "Descargas - neoSE";
-        require __DIR__ . "/views/downloads.php";
+        $view = getView("downloads.php", Theme::getCurrentThemeName());
         break;
 
     case "gallery":
         $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'gallery'");
         $items = GalleryModule::getAll();
         $pageTitle = 'Galería - neoSE';
-        require __DIR__ . '/views/gallery.php';
+        $view = getView('gallery.php', Theme::getCurrentThemeName());
         break;
 
-    case "home":
-    default:
-        $activeCat = isset($_GET['cat']) ? (int)$_GET['cat'] : null;
-        $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'article'");
-        $articles = ArticleModule::getPublished($activeCat);
-        $pageTitle = "neoSE - Inicio";
-        require __DIR__ . "/views/home.php";
-        break;
+    case "home": // home
+		
+			$activeCat = isset($_GET['cat']) ? (int)$_GET['cat'] : null;
+      $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'article'");
+      $articles = ArticleModule::getPublished($activeCat);
+
+			$view = Theme::getView("home.php",Theme::getCurrentThemeName());
+	
+      break;
+			
+		default:
 
 	}
 	
+	require trim($view);
+	
+	// End theme render content
 	$content = ob_get_clean();
 
-	require __DIR__ . "/views/layout.php";
+	// Load current theme
+	$layout = dirname(trim($view))."/layout.php";
+	
+	if(strpos("/themes/", strtolower(trim($layout))) <= 0)
+		$layout = str_replace("/views/", "/content/themes/".Theme::getCurrentThemeName()."/", trim($layout));
+
+	require trim($layout);
 	
 ?>

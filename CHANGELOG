@@ -1,3 +1,7 @@
+0.2.0
+
+- Initial implementation of themes.
+
 0.1.1
 
 - Creation of missing icons on the favicon: the icon collection now includes 16x16, 32x32, 48x48, 64x64, 128x128 and 256x256 pixel sizes.

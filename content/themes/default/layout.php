@@ -1,0 +1,97 @@
+<?php
+
+	use Core\Auth;
+	use Core\Helpers;
+	use Core\Theme;
+	
+	$flash = Helpers::getFlash();
+	$currentRoute = $_GET["r"] ?? "home";
+
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= Helpers::e($pageTitle ?? "neoSE Portal") ?></title>
+    <link rel="stylesheet" href="<?= Helpers::e(Helpers::url(Theme::getCurrentThemePath()."/styles.css")) ?>">
+		<!-- Classic icon (.ico) -->
+		<link rel="icon" href="<?= Helpers::url("/favicon.ico") ?>" sizes="any">
+		<!-- Several sizes -->
+		<link rel="icon" type="image/png" sizes="16x16" href="<?= Helpers::url("assets/icons/favicon-16x16.png") ?>">
+		<link rel="icon" type="image/png" sizes="32x32" href="<?= Helpers::url("assets/icons/favicon-32x32.png") ?>">
+		<link rel="icon" type="image/png" sizes="48x48" href="<?= Helpers::url("assets/icons/favicon-48x48.png") ?>">
+		<link rel="icon" type="image/png" sizes="64x64" href="<?= Helpers::url("assets/icons/favicon-64x64.png") ?>">
+		<!-- Shortcuts iOS / iPadOS -->
+		<link rel="apple-touch-icon" sizes="180x180" href=<?= Helpers::url("/assets/icons/apple-touch-icon.png") ?>">
+		<!-- Big sizes on Android / PWA -->
+		<link rel="icon" type="image/png" sizes="192x192" href=<?= Helpers::url("/assets/icons/android-chrome-192x192.png") ?>">
+		<link rel="icon" type="image/png" sizes="512x512" href=<?= Helpers::url("/assets/icons/android-chrome-512x512.png") ?>">
+</head>
+<body>
+<header class="navbar">
+    <div class="container nav-container">
+        <a href="<?= Helpers::url("index.php?r=home") ?>" class="brand"><img src="<?= Helpers::url("assets/images/logo.png") ?>" border="0" alt="Logo" style="height: 65px; width: auto;"></a>
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">&#9776;</button>
+        <nav class="nav-menu" id="navMenu">
+            <a href="<?= Helpers::url("index.php?r=home") ?>" class="<?= $currentRoute === "home" ? "active" : "" ?>">Artículos</a>
+            <a href="<?= Helpers::url("index.php?r=downloads") ?>" class="<?= $currentRoute === "downloads" ? "active" : "" ?>">Descargas</a>
+            <a href="<?= Helpers::url("index.php?r=gallery") ?>" class="<?= $currentRoute === "gallery" ? "active" : "" ?>">Galería</a>
+            <?php if(Auth::isAdmin()): ?>
+                <a href="<?= Helpers::url("index.php?r=admin_articles") ?>" class="<?= $currentRoute === "admin_articles" ? "active" : "" ?>">Gestionar</a>
+            <?php endif; ?>
+            <?php if (Auth::check()): ?>
+                <a href="<?= Helpers::url("index.php?r=profile") ?>" class="<?= $currentRoute === "profile" ? "active" : "" ?>">Perfil (<?= Helpers::e(Auth::user()["username"]) ?>)</a>
+                <a href="<?= Helpers::url("index.php?r=logout") ?>" class="btn-outline">Salir</a>
+            <?php else: ?>
+                <a href="<?= Helpers::url("index.php?r=login") ?>" class="<?= $currentRoute === "login" ? "active" : "" ?>">Entrar</a>
+                <a href="<?= Helpers::url("index.php?r=register") ?>" class="btn-primary-sm">Registro</a>
+            <?php endif; ?>
+        </nav>
+    </div>
+</header>
+
+<main class="container main-content">
+    <?php if ($flash): ?>
+        <div class="alert alert-<?= Helpers::e($flash["type"]) ?>">
+            <?= Helpers::e($flash["message"]) ?>
+        </div>
+    <?php endif; ?>
+
+		<!-- render content -->
+
+    <?= $content ?>
+		
+		<!-- render content -->
+		
+</main>
+
+<footer class="footer">
+    <div class="container">
+				Powered by <strong>neoSE</strong> 0.1.1<br>
+        <p>&copy; <?PHP
+				
+					$initialyear = 2026;
+				  $curryear = date("Y");
+					
+					if((int)$initialyear == (int)$curryear)
+						echo $curryear;
+					else
+						echo $initialyear." - ".$curryear;
+					
+				?> neoSE & contributors</p>
+    </div>
+</footer>
+
+<!-- Modal Lightbox para Galería -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <div class="lightbox-content">
+        <img src="" alt="" id="lightboxImg">
+        <p id="lightboxCaption"></p>
+    </div>
+</div>
+
+<script src="<?= Helpers::url("assets/js/app.js") ?>"></script>
+</body>
+</html>
