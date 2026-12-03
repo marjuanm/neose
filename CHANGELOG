@@ -1,3 +1,12 @@
+0.2.1
+
+- An initial check has been implemented to locate the "default" theme; if it's missing, the site will not load at all. This serves as a warning that the "default" folder must not be deleted from the themes directory.
+
+- neoSE now verifies whether the theme file to be loaded exists; if it's missing, an alert will appear requesting that the file be restored.
+
+- The "getLastVersion" function has been implemented; it returns the latest version of neoSE, which is then displayed in the footer of each theme. This eliminates the need to manually update the version number for themes that come pre-installed with neoSE.
+
+
 0.2.0
 
 - Initial implementation of themes.

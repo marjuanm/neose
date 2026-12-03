@@ -2,9 +2,12 @@
 
 	use Core\Auth;
 	use Core\Helpers;
+	use Core\Theme;
+	use Core\Version;
+	
 	$flash = Helpers::getFlash();
 	$currentRoute = $_GET["r"] ?? "home";
-	
+
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -12,7 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= Helpers::e($pageTitle ?? "neoSE Portal") ?></title>
-    <link rel="stylesheet" href="<?= global $currrent_theme; echo Theme::getView("styles.css", trim($current_theme)); ?>">
+    <link rel="stylesheet" href="<?= Helpers::e(Helpers::url(Theme::getCurrentThemePath()."/styles.css")) ?>">
 		<!-- Classic icon (.ico) -->
 		<link rel="icon" href="<?= Helpers::url("/favicon.ico") ?>" sizes="any">
 		<!-- Several sizes -->
@@ -66,7 +69,7 @@
 
 <footer class="footer">
     <div class="container">
-				Powered by <strong>neoSE</strong> 0.1.1<br>
+				Powered by <strong>neoSE</strong> <?= Version::getLastVersion() ?><br>
         <p>&copy; <?PHP
 				
 					$initialyear = 2026;

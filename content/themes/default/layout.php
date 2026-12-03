@@ -3,6 +3,7 @@
 	use Core\Auth;
 	use Core\Helpers;
 	use Core\Theme;
+	use Core\Version;
 	
 	$flash = Helpers::getFlash();
 	$currentRoute = $_GET["r"] ?? "home";
@@ -68,7 +69,7 @@
 
 <footer class="footer">
     <div class="container">
-				Powered by <strong>neoSE</strong> 0.1.1<br>
+				Powered by <strong>neoSE</strong> <?= Version::getLastVersion() ?><br>
         <p>&copy; <?PHP
 				
 					$initialyear = 2026;
