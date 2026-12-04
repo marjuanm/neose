@@ -7,11 +7,11 @@
 
 This is why **neoSE** was created: it aims to evoke the legacy of early PHP-based systems through a fresh, modern approach. It does not reuse any code from the original; instead, it rebuilds the concept from the ground up, seeking to revive the spirit of the CMS platforms from the turn of the century.
 
-# 🚀 Updates for the latest version (0.2.1):
+# 🚀 Updates for the latest version (0.2.2):
 
-- Implementation of several functions related to verifying the integrity of the theme being loaded.
+- Improve security by sanitizing the value passed via the "r" parameter; optimize the `index.php` file, which manages the entire system.
 
-- Implementation of the `getLastVersion` function, which returns the neoSE version number and will be displayed for all pre-installed themes.
+- Add `.htaccess` files to sensitive system directories, and include a `robots.txt` file to ensure that only the intended system directories are indexed.
 
 # 📋 License:
 neoSE is distributed under the GPL-3 license but is provided "as is." Use it at your own risk; the author is not liable for data loss, file corruption, loss of profits, or any other consequences resulting from the use of this software.
