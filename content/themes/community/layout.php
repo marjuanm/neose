@@ -15,7 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= Helpers::e($pageTitle ?? "neoSE Portal") ?></title>
-    <link rel="stylesheet" href="<?= Helpers::e(Helpers::url(Theme::getCurrentThemePath()."/styles.css")) ?>">
+    <link rel="stylesheet" href="<?= Helpers::e(Helpers::url(Theme::getCurrentThemePath()."/style.css")) ?>">
 		<!-- Classic icon (.ico) -->
 		<link rel="icon" href="<?= Helpers::url("/favicon.ico") ?>" sizes="any">
 		<!-- Several sizes -->

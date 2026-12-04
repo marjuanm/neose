@@ -1,0 +1,24 @@
+User-agent: *
+
+# Allow PHP / image files
+Allow: /
+Allow: *.php$
+Allow: *.jpg$
+Allow: *.jpeg$
+Allow: *.png$
+Allow: *.gif$
+Allow: *.webp$
+Allow: *.svg$
+Allow: *.ico$
+
+# Prevent index internal project folder
+Disallow: core/
+Disallow: assets/js/
+Disallow: views/
+Disallow: content/
+Disallow: config/
+Disallow: modules/
+
+# Prevent index several file types
+Disallow: *.css$
+Disallow: *.js$

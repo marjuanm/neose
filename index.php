@@ -1,6 +1,6 @@
 <?php
 
-	// This file is the heart of the system; it launches all the modules, and if an active theme is present, it loads the module from that theme.
+	// This file is the heart of the system; it launches all the modules, and if an active theme is present, it loads the views from that theme.
 	declare(strict_types=1);
 
 	// Autoload
@@ -52,195 +52,221 @@
 
 	}
 	
-	$route = (string)($_GET["r"] ?? "home");
+	$route = strtolower(trim((string)($_GET["r"] ?? "home")));
+	$route = preg_match("/^[a-z0-9_-]{1,64}$/", $route) ? $route : "home";
 
 	// Check if default theme exists, if fail no continue (default theme is required)
 	if(!is_dir(__DIR__."/content/themes/default"))
 		exit("<h1>Default theme not found</h1><p>The theme is missing from <i>content/themes/default</i>. Download from <a href='https://github.com/marjuanm/neose/tree/main/content/themes/default' target='_blank'>this link</a>, upload the files to that folder, and try again.</p>");
-
-	// Admin actions
-  switch($route) 
-	{
-    
-		case "login":
 		
-        AuthModule::handleLogin();
+	// Set active theme (later can come from DB/config)
+	Theme::setCurrentTheme("default" ?? "default");
+
+	$pageTitle = "neoSE - Inicio";
+	$view = "";
+	
+	// Load modules
+	$routes = [
+    "login" => [
+			"title" => "Iniciar Sesión - neoSE",
+      "handler" => function () use (&$view, &$pageTitle) {
 				
-				if(Auth::check()) Helpers::redirect("home");
+        AuthModule::handleLogin();
+        if(Auth::check()) Helpers::redirect("home");
         $pageTitle = "Iniciar Sesión - neoSE";
         $view = __DIR__."/views/login.php";
-
-        break;
-
-    case "register":
-		
-        AuthModule::handleRegister();
-        break;
-    
-		case "profile":
-		
-        AuthModule::handleProfileUpdate();
 				
-				if(!Auth::check()) Helpers::redirect("login");
-        $pageTitle = "Mi Perfil - neoSE";
+      },
+    ],
+    "register" => [
+      "title" => "Registro - neoSE",
+      "handler" => function () use (&$view) {
+				
+        if(Auth::check()) Helpers::redirect("home");
+				if($_SERVER["REQUEST_METHOD"] === "POST") AuthModule::handleRegister();
+				$view = Theme::getView("register.php", Theme::getCurrentThemeName());
+				
+      },
+    ],
+    "profile" => [
+      "title" => "Mi Perfil - neoSE",
+      "handler" => function () use (&$view) {
+				
+        if(!Auth::check()) Helpers::redirect("login");
+				AuthModule::handleProfileUpdate();
         $view = __DIR__."/views/profile.php";
 				
-        break;
-
-    case "logout":
-		
+      },
+    ],
+    "logout" => [
+      "is_action" => true,
+      "handler" => function () {
+				
         Auth::logout();
         Auth::initSession();
         Helpers::setFlash("info", "Has cerrado sesión.");
         Helpers::redirect("home");
 				
-				break;
-				
-    case "comment_add":
-		
-        ArticleModule::addCommentAjax();
-        break;
-				
-    case "admin_articles":
-		
-        ArticleModule::createArticle();
-        break;
-				
-    case "admin_article_delete":
-		
-        ArticleModule::deleteArticle((int)($_GET["id"] ?? 0));
-        break;
-				
-    case "downloads_upload":
-		
-        DownloadModule::upload($config);
-        break;
-				
-    case "download_file":
-		
-        DownloadModule::serveFile((int)($_GET["id"] ?? 0));
-        break;
-				
-    case "gallery_upload":
-		
-        GalleryModule::upload($config);
-        break;
-
-	}
-	
-	// Start theme render content
-	ob_start();
-	
-	// Get current theme
-  Theme::setCurrentTheme("default");
-	
-	// Theme sections actions
-	switch($route) 
-	{
-    
-		case "article":
-		
-        $slug = (string)($_GET["slug"] ?? "");
-        $article = ArticleModule::getBySlug($slug);
+      },
+    ],
+    "comment_add" => [
+      "is_action" => true,
+      "handler" => fn() => ArticleModule::addCommentAjax(),
+    ],
+    "admin_articles" => [
+      "title" => "Gestión de Artículos - neoSE",
+      "handler" => function () use (&$view, &$categories, &$allArticles) {
         
-				if(!$article) 
+				if(!Auth::isAdmin()) Helpers::redirect("home");
+				if($_SERVER["REQUEST_METHOD"] === "POST") ArticleModule::createArticle();
+        $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'article'");
+        $allArticles = Database::fetchAll(
+          "SELECT a.*, c.name AS category_name FROM {articles} a LEFT JOIN {categories} c ON a.category_id = c.id ORDER BY a.created_at DESC"
+        );
+        $view = Theme::getView("admin_articles.php", Theme::getCurrentThemeName());
+      
+			},
+    ],
+    "admin_article_delete" => [
+      "is_action" => true,
+      "handler" => fn() => ArticleModule::deleteArticle((int)($_GET["id"] ?? 0)),
+    ],
+    "downloads_upload" => [
+      "is_action" => true,
+      "handler" => fn() => DownloadModule::upload($config),
+    ],
+    "download_file" => [
+      "is_action" => true,
+      "handler" => fn() => DownloadModule::serveFile((int)($_GET["id"] ?? 0)),
+    ],
+    "gallery_upload" => [
+      "is_action" => true,
+      "handler" => fn() => GalleryModule::upload($config),
+    ],
+    "article" => [
+      "handler" => function () use (&$view, &$pageTitle, &$article, &$comments) {
+        
+				$slug = trim((string)($_GET["slug"] ?? ""));
+        $article = $slug !== "" ? ArticleModule::getBySlug($slug) : null;
+
+        if(!$article) 
 				{
 					
 					Helpers::setFlash("danger", "Artículo no encontrado.");
           Helpers::redirect("home");
 					
-        }
+				}
 				
+				$pageTitle = $article["title"]." - neoSE";
         $comments = ArticleModule::getComments((int)$article["id"]);
-        $pageTitle = $article["title"] . " - neoSE";
-        $view = getView("article.php", Theme::getCurrentThemeName());
+        $view = Theme::getView("article.php", Theme::getCurrentThemeName());
 				
-        break;
-
-    case "register":
-		
-        if(Auth::check()) 
-					Helpers::redirect("home");
+      },
+    ],
+    "downloads" => [
+      "title" => "Descargas - neoSE",
+      "handler" => function () use (&$view, &$categories, &$downloads) {
 				
-        $pageTitle = "Registro - neoSE";
-        $view = getView("register.php", Theme::getCurrentThemeName());
-				
-        break;
-
-    case "admin_articles":
-		
-        if(!Auth::isAdmin()) 
-					Helpers::redirect("home");
-				
-        $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'article'");
-        $allArticles = Database::fetchAll(
-            "SELECT a.*, c.name AS category_name FROM {articles} a LEFT JOIN {categories} c ON a.category_id = c.id ORDER BY a.created_at DESC"
-        );
-        $pageTitle = "Gestión de Artículos - neoSE";
-        $view = getView("admin_articles.php", Theme::getCurrentThemeName());
-				
-        break;
-
-    case "downloads":
-        
 				$categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'download'");
         $downloads = DownloadModule::getAll();
-        $pageTitle = "Descargas - neoSE";
-        $view = getView("downloads.php", Theme::getCurrentThemeName());
+        $view = Theme::getView("downloads.php", Theme::getCurrentThemeName());
+      
+			},
+    ],
+    "gallery" => [
+      "title" => "Galería - neoSE",
+      "handler" => function () use (&$view, &$categories, &$items) {
 				
-        break;
-
-    case "gallery":
-		
-        $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'gallery'");
+				$categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'gallery'");
         $items = GalleryModule::getAll();
-        $pageTitle = 'Galería - neoSE';
-        $view = getView("gallery.php", Theme::getCurrentThemeName());
+        $view = Theme::getView("gallery.php", Theme::getCurrentThemeName());
 				
-        break;
-
-    case "home": // home
-		
-			$activeCat = isset($_GET['cat']) ? (int)$_GET['cat'] : null;
-      $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'article'");
-      $articles = ArticleModule::getPublished($activeCat);
-
-			$view = Theme::getView("home.php",Theme::getCurrentThemeName());
+			},
+    ],
+    "home" => [
+      "title" => "neoSE - Inicio",
+      "handler" => function () use (&$view, &$activeCat, &$categories, &$articles) {
+				
+				$activeCat = isset($_GET["cat"]) ? (int)$_GET["cat"] : null;
+        $categories = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'article'");
+        $articles = ArticleModule::getPublished($activeCat);
+        $view = Theme::getView("home.php", Theme::getCurrentThemeName());
+				
+			},
+    ],
+	];
 	
-      break;
-			
-		default:
-
-	}
-	
-	if(is_file(trim($view)))
-		require trim($view);
-	else
+	// Future feature: optional hook for theme or plugin paths
+	/*if(class_exists("PluginManager") && method_exists("PluginManager", "getRoutes")) 
 	{
 		
-		$arr = explode("/content/", trim($view));
+    foreach(PluginManager::getRoutes() as $extRoute => $extDef) 
+		{
+			
+			$extKey = strtolower(trim((string)$extRoute));
+			
+			// Only register if it is a valid slug and does not overwrite internal routes
+			if($extKey !== "" && !isset($routes[$extKey]) && preg_match("/^[a-z0-9_-]+$/", $extKey))
+				$routes[$extKey] = $extDef;
+        
+    }
 		
-		if(count($arr) <= 1)
-			echo "<h1>File not found</h1><p>The file (<i>'".trim($view)."'</i>) ";
-		else
-			echo "<h1>File not found</h1><p>The file (<i>'content/".trim($arr[1])."'</i>) ";
-		
-		echo "is missing, please check your neoSE installation (base and themes, plugins and anothers).</p>";
-		
-	}
+	}*/
+
+	// If route fail load "home"
+	if(!isset($routes[$route]))
+	  $route = "home";
 	
+	$currentRoute = $routes[$route];
+
+	if(!empty($currentRoute["title"]))
+    $pageTitle = $currentRoute["title"];
+
+	if(!empty($currentRoute["is_action"])) 
+	{
+    
+		($currentRoute["handler"])();
+    exit;
+
+	}
+
+	($currentRoute["handler"])();
+
+	// Start render content
+	ob_start();
+
+	$viewPath = trim((string)$view);
+	
+	if($viewPath !== "" && is_file($viewPath)) 
+    require $viewPath;
+	else 
+	{
+    
+		$arr = explode("/content/", $viewPath);
+    
+		if(count($arr) <= 1)
+      echo "<h1>File not found</h1><p>The file (<i>'".htmlspecialchars(basename($viewPath), ENT_QUOTES, "UTF-8")."'</i>) ";
+    else 
+      echo "<h1>File not found</h1><p>The file (<i>'content/".htmlspecialchars(trim($arr[1]), ENT_QUOTES, "UTF-8")."'</i>) ";
+    
+    echo "is missing, please check your neoSE installation (base and themes, plugins and anothers).</p>";
+
+	}
+
 	// End theme render content
 	$content = ob_get_clean();
 
-	// Load current theme
-	$layout = dirname(trim($view))."/layout.php";
-	
-	if(strpos("/themes/", strtolower(trim($layout))) <= 0)
-		$layout = str_replace("/views/", "/content/themes/".Theme::getCurrentThemeName()."/", trim($layout));
+	// Load current theme layout
+	$themeName = basename((string)Theme::getCurrentThemeName());
+	$baseDir = $viewPath !== "" ? dirname($viewPath) : __DIR__."/views";
+	$layout = $baseDir."/layout.php";
+
+	if(stripos($layout, "/themes/") === false)
+    $layout = str_replace("/views/", "/content/themes/".$themeName."/", $layout);
 
 	if(is_file(trim($layout)))
-		require trim($layout);
-	else
-		echo "<h1>Layout file not found</h1><p>File is missing in the current theme or the default theme. Please check your theme's files or download a complete copy of the 'default' theme <a href='https://github.com/marjuanm/neose/tree/main/content/themes/default' target='_blank'>here</a>.</p>";
-	
+    require trim($layout);
+	else 
+    echo "<h1>File not found</h1><p>File is missing in the current theme or the default theme. Please check your theme's files or download a complete copy of the 'default' theme <a href='https://github.com/marjuanm/neose/tree/main/content/themes/default' target='_blank'>here</a>.</p>";
+
 ?>

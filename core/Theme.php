@@ -6,65 +6,96 @@
 	class Theme
 	{
 		
-		private $current_theme = "default";
+		private static string $currentTheme = "default";
 	
-	  /* Purpose: return current theme name, if fail then return default */
-		public static function getCurrentThemeName(): string
-		{
-			return "default" ?? "default";
-		}
+	  /*
+      Purpose: Return current active theme name, falling back to default.
+    */
+    public static function getCurrentThemeName(): string
+    {
+      return self::$currentTheme !== "" ? self::$currentTheme : "default";
+    }
 		
-		/* Purpose: return current theme path, if fail then return default theme path */
+		/*
+      Purpose: Return relative public path to the active theme folder (or default).
+    */
 		public static function getCurrentThemePath(): string
 		{
-
-			$themeName = trim((string)($current_theme ?? "default"));
-			$safeTheme = preg_replace("/[^a-zA-Z0-9_-]/", "", $themeName);
-			$baseDir = dirname(__DIR__, 3);
-			
-			if(trim($safeTheme) !== "" && is_dir($baseDir."/content/themes/".trim($safeTheme)))
-				$cssHref = "content/themes/".trim($safeTheme);
-			else 
-				$cssHref = "content/themes/default";
-			
-			return $cssHref;
-	
-		}
-		
-		/* Purpose: set current theme */
-		public static function setCurrentTheme($theme)
-		{
-			
-			if(trim($theme ?? "") == "")
-				$current_theme = "default";
-			else
-				$current_theme = trim($theme);
-			
-		}
-		
-		/* Purpose: load view from theme, if fail then load view from default theme */
-		public static function getView(string $viewName, string $currentTheme): string
-		{
-    
-			// Sanitize the theme name to prevent traversal (../)
-			$safeTheme = preg_replace("/[^a-zA-Z0-9_-]/", "", trim($currentTheme));
-			$cleanView = ltrim(trim($viewName), "/");
-			$themesBase = dirname(__DIR__)."/content/themes";
-
-			// Check if theme exists
-			if($safeTheme !== "" && is_dir($themesBase . "/" . $safeTheme)) 
-			{
         
-				$activeView = $themesBase."/".$safeTheme."/".$cleanView;
-        if(is_file($activeView)) return $activeView;
-      
-			}
-			
-			// Fallback to default theme
-      return $themesBase."/default/".$cleanView;
+			$themeName = self::getCurrentThemeName();
+      $baseDir = dirname(__DIR__);
 
+      if(is_dir($baseDir."/content/themes/".$themeName))
+				return "content/themes/".$themeName;
+      else
+				return "content/themes/default";
+			
+    }
+		
+		/*
+      Purpose: Set current active theme name after sanitizing it.
+    */
+		public static function setCurrentTheme(?string $theme): void
+    {
+        
+			$safeTheme = preg_replace("/[^a-zA-Z0-9_-]/", "", trim((string)($theme ?? "")));
+      $themesBase = dirname(__DIR__)."/content/themes";
+
+      if($safeTheme !== "" && is_dir($themesBase . "/".$safeTheme))
+				self::$currentTheme = $safeTheme;
+      else
+        self::$currentTheme = "default";
+        
+    }
+	
+		/*
+      Purpose: Return relative public URL path for a theme asset (e.g. styles.css) with fallback to default.
+    */
+    public static function getAssetPath(string $assetName): string
+    {
+        
+			$cleanAsset = ltrim(trim($assetName), "/");
+      $themeName = self::getCurrentThemeName();
+      $baseDir = dirname(__DIR__);
+
+      $activeAsset = "content/themes/" .$themeName."/".$cleanAsset;
+        
+			if(is_file($baseDir."/".$activeAsset))
+        return $activeAsset;
+      else
+        return "content/themes/default/".$cleanAsset;
+    
 		}
 		
+		/*
+      Purpose: Resolve view path from active theme, falling back to default theme.
+    */
+		public static function getView(string $viewName, ?string $currentTheme = null): string
+    {
+			
+			$targetTheme = $currentTheme !== null
+        ? (string)preg_replace("/[^a-zA-Z0-9_-]/", "", trim($currentTheme))
+        : self::getCurrentThemeName();
+
+      $cleanView = ltrim(trim($viewName), "/");
+      $themesBase = dirname(__DIR__)."/content/themes";
+
+      if($targetTheme !== "" && is_dir($themesBase . "/" . $targetTheme)) 
+			{
+				
+				$activeView = $themesBase . "/".$targetTheme."/".$cleanView;
+        
+				if(is_file($activeView)) 
+				{
+					return $activeView;
+        }
+				
+      }
+
+      return $themesBase."/default/".$cleanView;
+    
+		}
+
 	}
 	
 ?>

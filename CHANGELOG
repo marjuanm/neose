@@ -1,3 +1,9 @@
+0.2.2
+
+- Improve security by sanitizing the value passed via the "r" parameter; optimize the "index.php" file, which manages the entire system.
+
+- Add ".htaccess" files to sensitive system directories, and include a "robots.txt" file to ensure that only the intended system directories are indexed.
+
 0.2.1
 
 - An initial check has been implemented to locate the "default" theme; if it's missing, the site will not load at all. This serves as a warning that the "default" folder must not be deleted from the themes directory.
