@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 return [
     'app_name' => 'neoSE',
+    'tables_prefix' => '',
     'base_url' => '', // Empty autodetection or set '/neoSE'
     'db' => [
         'host' => '127.0.0.1', // Or localhost
