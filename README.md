@@ -19,7 +19,7 @@ Several issues related to missing resources within the theme have been fixed, th
 
 This is a temporary measure, as the database will ultimately be installed or updated via the system's own installer/updater tool rather than through a .SQL file—a feature already present in WordPress that provides significant flexibility during the system installation process.
 
-This version also introduces the first theme other than the default one: "Community." Beyond offering a retro aesthetic, it serves to test the capabilities for creating customizable themes for neoSE—while simultaneously refining and improving that functionality.
+This version also introduces the first theme other than the default one: **"Community"**. Beyond offering a retro aesthetic, it serves to test the capabilities for creating customizable themes for neoSE—while simultaneously refining and improving that functionality.
 
 # 📋 License:
 neoSE is distributed under the GPL-3 license but is provided "as is." Use it at your own risk; the author is not liable for data loss, file corruption, loss of profits, or any other consequences resulting from the use of this software.
