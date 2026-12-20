@@ -7,11 +7,19 @@
 
 This is why **neoSE** was created: it aims to evoke the legacy of early PHP-based systems through a fresh, modern approach. It does not reuse any code from the original; instead, it rebuilds the concept from the ground up, seeking to revive the spirit of the CMS platforms from the turn of the century.
 
-# 🚀 Updates for the latest version (0.2.2):
+neoSE is still in a very preliminary design phase (it's essentially non-functional); features will be added gradually, with the goal of recreating the legendary CMS that served as its inspiration.
 
-- Improve security by sanitizing the value passed via the "r" parameter; optimize the `index.php` file, which manages the entire system.
+If you would like to see a demo of its development, please click on [this link](https://www.busquedaweb.com/demosweb/neose).
 
-- Add `.htaccess` files to sensitive system directories, and include a `robots.txt` file to ensure that only the intended system directories are indexed.
+# 🚀 Updates for the latest version (0.2.3):
+
+In this version, the menu bar can now be generated from the database, laying the groundwork for creating menus dynamically (the goal is to achieve functionality similar to that offered by WordPress).
+
+Several issues related to missing resources within the theme have been fixed, thereby strengthening the system's internal security. The database structure has also been added, enabling the system to be installed on any test server.
+
+This is a temporary measure, as the database will ultimately be installed or updated via the system's own installer/updater tool rather than through a .SQL file—a feature already present in WordPress that provides significant flexibility during the system installation process.
+
+This version also introduces the first theme other than the default one: "Community." Beyond offering a retro aesthetic, it serves to test the capabilities for creating customizable themes for neoSE—while simultaneously refining and improving that functionality.
 
 # 📋 License:
 neoSE is distributed under the GPL-3 license but is provided "as is." Use it at your own risk; the author is not liable for data loss, file corruption, loss of profits, or any other consequences resulting from the use of this software.
