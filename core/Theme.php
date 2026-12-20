@@ -41,7 +41,7 @@
 			$safeTheme = preg_replace("/[^a-zA-Z0-9_-]/", "", trim((string)($theme ?? "")));
       $themesBase = dirname(__DIR__)."/content/themes";
 
-      if($safeTheme !== "" && is_dir($themesBase . "/".$safeTheme))
+      if($safeTheme !== "" && is_dir($themesBase."/".$safeTheme))
 				self::$currentTheme = $safeTheme;
       else
         self::$currentTheme = "default";
@@ -54,47 +54,47 @@
     public static function getAssetPath(string $assetName): string
     {
         
-			$cleanAsset = ltrim(trim($assetName), "/");
+			$cleanAsset = ltrim(str_replace(["..", "\\"], ["", "/"], trim($assetName)), "/");
       $themeName = self::getCurrentThemeName();
       $baseDir = dirname(__DIR__);
 
       $activeAsset = "content/themes/" .$themeName."/".$cleanAsset;
         
-			if(is_file($baseDir."/".$activeAsset))
-        return $activeAsset;
-      else
-        return "content/themes/default/".$cleanAsset;
+			if($cleanAsset !== "" && is_file($baseDir."/".$activeAsset))
+			  return $activeAsset;
+			else
+				return "content/themes/default/".$cleanAsset;
     
 		}
 		
 		/*
       Purpose: Resolve view path from active theme, falling back to default theme.
     */
-		public static function getView(string $viewName, ?string $currentTheme = null): string
+    public static function getView(string $viewName, ?string $currentTheme = null): string
     {
-			
+        
 			$targetTheme = $currentTheme !== null
-        ? (string)preg_replace("/[^a-zA-Z0-9_-]/", "", trim($currentTheme))
+				? (string)preg_replace("/[^a-zA-Z0-9_-]/", "", trim($currentTheme))
         : self::getCurrentThemeName();
 
-      $cleanView = ltrim(trim($viewName), "/");
+      $cleanView = ltrim(str_replace(["..", "\\"], ["", "/"], trim($viewName)), "/");
       $themesBase = dirname(__DIR__)."/content/themes";
 
-      if($targetTheme !== "" && is_dir($themesBase . "/" . $targetTheme)) 
+      if($targetTheme !== "" && is_dir($themesBase."/".$targetTheme)) 
 			{
 				
-				$activeView = $themesBase . "/".$targetTheme."/".$cleanView;
-        
-				if(is_file($activeView)) 
-				{
-					return $activeView;
-        }
+				$activeView = $themesBase."/".$targetTheme."/".$cleanView;
 				
+				if($cleanView !== "" && is_file($activeView)) 
+					return $activeView;
+				else
+					return $themesBase."/default/".$cleanView;
+      
       }
-
-      return $themesBase."/default/".$cleanView;
-    
-		}
+			else
+				return $themesBase."/default/".$cleanView;
+			
+    }
 
 	}
 	

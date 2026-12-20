@@ -1,3 +1,19 @@
+0.2.3
+
+- Development has begun on the first additional theme ("community"), which is now functional; security fixes and enhancements have also been implemented.
+
+- Continued security improvements regarding the loading of non-existent modules; the "community" theme now features a 3-column, responsive layout.
+
+- Database tables are being created to support a menu system; these menus will be user-defined and can include items that link to blog posts, forum content, or custom URLs.
+
+- Bug fixes applied to the login function.
+
+- Adjustments made to the design of the menubar, menubar_role, menubar_items and menubar_items_role tables; the corresponding SQL for their creation has been updated accordingly.
+
+- The menu bar is now generated using data from the database, though the items don't yet link anywhere, as a "plugins" table must be created to assign specific actions.
+
+- Refinements made to the table structures, including their keys and indexes.
+
 0.2.2
 
 - Improve security by sanitizing the value passed via the "r" parameter; optimize the "index.php" file, which manages the entire system.
