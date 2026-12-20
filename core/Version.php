@@ -6,7 +6,7 @@
 	class Version
 	{
 		
-		private static $lastversion = "0.2.2";
+		private static $lastversion = "0.2.3";
 	
 	  /* Purpose: return last neoSE version */
 		public static function getLastVersion(): string
