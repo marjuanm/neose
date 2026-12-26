@@ -12,8 +12,8 @@
 *.css         text
 *.js          text
 *.json        text
-*.txt         text
-*.php         text
+*.txt         text    eol=lf
+*.php         text    eol=lf
 *.gitignore   text
 *.gitattributes text
 *.editorconfig text
