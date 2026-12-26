@@ -39,7 +39,7 @@ if (is_file($lockFile)) {
         . '<body style="font-family:sans-serif;max-width:640px;margin:3rem auto;text-align:center">'
         . '<h1>neoSE ya está instalado</h1>'
         . '<p>Por seguridad, el instalador permanece bloqueado. Si necesitas reinstalar, elimina <code>config/installed.lock</code> y las tablas de la base de datos.</p>'
-        . '<p><a href="../index.php">Ir al inicio del sitio</a></p>'
+        . '<p><a href="../home">Ir al inicio del sitio</a></p>'
         . '</body></html>';
     exit;
 }
@@ -74,6 +74,7 @@ function neose_install_requirements(): array
     $reqs[] = ['label' => 'Extensión pdo_mysql', 'ok' => extension_loaded('pdo_mysql')];
     $reqs[] = ['label' => 'Extensión mbstring', 'ok' => extension_loaded('mbstring')];
     $reqs[] = ['label' => 'Extensión iconv', 'ok' => function_exists('iconv')];
+    $reqs[] = ['label' => 'Extensión fileinfo ( MIME de imágenes en galería)', 'ok' => extension_loaded('fileinfo')];
 
     $reqs[] = [
         'label'    => 'Extensión GD (miniaturas de galería)',
@@ -257,7 +258,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     }
 
                     $done    = true;
-                    $siteUrl = '../index.php';
+                    $siteUrl = '../home';
                 }
             } catch (Throwable $e) {
                 $errors[] = 'Error durante la instalación: ' . neose_install_escape($e->getMessage());

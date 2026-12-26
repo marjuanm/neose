@@ -15,10 +15,14 @@ declare(strict_types=1);
  Lógica:
   1. Compara la versión instalada (config/installed.lock) con la del código
      (App\Core\Version).
-  2. Intenta conectar con la configuración guardada (config/config.php).
-  3. Si la configuración falta, está rota o no conecta, PIDE los datos de la
-     base de datos: servidor (host), puerto, nombre, usuario, contraseña y
-     prefijo. No asume que la BD esté en localhost.
+  2. Intenta conectar con la configuración guardada (config/config.php)
+     para mostrar el estado en pantalla.
+  3. Web: el paso de verificación SIEMPRE pide los datos de la base de datos
+     (host, puerto, nombre, usuario, contraseña y prefijo) en un formulario;
+     la configuración guardada solo se usa para el estado y para pre-llenar
+     el formulario (nunca la contraseña). No asume localhost.
+     CLI: si la configuración guardada funciona se usa directamente; si no,
+     se pide interactivamente (o por --key=value).
   4. Ejecuta el esquema canónico (idempotente: CREATE TABLE IF NOT EXISTS).
   5. Actualiza el lock de versión.
 
@@ -326,32 +330,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!hash_equals($csrf, (string)($_POST['csrf_token'] ?? ''))) {
         $errors[] = 'Token de seguridad inválido. Inténtalo de nuevo.';
     } else {
-        $force = isset($_POST['force']);
+        $force        = isset($_POST['force']);
+        $pdoLocal     = null;
+        $credenciales = null;
 
-        // Conexión: guardada si funciona; si no, credenciales del formulario.
-        $pdoLocal      = $pdo;
-        $prefixLocal   = $prefix;
-        $credenciales  = null;
+        // Paso de verificación: SIEMPRE se usan los datos escritos en el
+        // formulario. La configuración guardada solo se usa para el estado
+        // mostrado y para pre-llenar el formulario (nunca la contraseña).
+        $db = [
+            'host' => trim((string)($_POST['db_host'] ?? '')) ?: '127.0.0.1',
+            'port' => (int)(($_POST['db_port'] ?? '') ?: 3306),
+            'name' => trim((string)($_POST['db_name'] ?? '')),
+            'user' => trim((string)($_POST['db_user'] ?? '')),
+            'pass' => (string)($_POST['db_pass'] ?? ''),
+        ];
+        $prefixLocal = (string)preg_replace('/[^a-zA-Z0-9_]/', '', trim((string)($_POST['table_prefix'] ?? 'nse_'))) ?: 'nse_';
 
-        if ($pdoLocal === null) {
-            $db = [
-                'host' => trim((string)($_POST['db_host'] ?? '')) ?: '127.0.0.1',
-                'port' => (int)(($_POST['db_port'] ?? '') ?: 3306),
-                'name' => trim((string)($_POST['db_name'] ?? '')),
-                'user' => trim((string)($_POST['db_user'] ?? '')),
-                'pass' => (string)($_POST['db_pass'] ?? ''),
-            ];
-            $prefixLocal = (string)preg_replace('/[^a-zA-Z0-9_]/', '', trim((string)($_POST['table_prefix'] ?? 'nse_'))) ?: 'nse_';
-
-            if ($db['name'] === '' || $db['user'] === '') {
-                $errors[] = 'Nombre de base de datos y usuario son obligatorios.';
+        if ($db['name'] === '' || $db['user'] === '') {
+            $errors[] = 'Nombre de base de datos y usuario son obligatorios.';
+        } else {
+            $pdoLocal = up_try_connect($db);
+            if ($pdoLocal === null) {
+                $errors[] = 'No se pudo conectar con los datos proporcionados. Revisa los campos del formulario.';
             } else {
-                $pdoLocal = up_try_connect($db);
-                if ($pdoLocal === null) {
-                    $errors[] = 'No se pudo conectar con los datos proporcionados.';
-                } else {
-                    $credenciales = $db;
-                }
+                $credenciales = $db;
             }
         }
 
@@ -426,7 +428,7 @@ $upToDate = $installedVersion === $codeVersion;
             <?php foreach ($report['messages'] as $msg): ?><li><?= up_e($msg) ?></li><?php endforeach; ?>
         </ul>
         <p class="muted">Recuerda eliminar o proteger la carpeta <code>upgrade/</code> si no la volverás a usar.</p>
-        <p><a href="../index.php">Ir al sitio →</a></p>
+        <p><a href="../home">Ir al sitio →</a></p>
     </div>
 
 <?php else: ?>
@@ -461,43 +463,39 @@ $upToDate = $installedVersion === $codeVersion;
     <form method="post" action="index.php">
         <input type="hidden" name="csrf_token" value="<?= up_e($csrf) ?>">
 
-        <?php if ($pdo === null): ?>
         <div class="card">
-            <h2>Datos de la base de datos</h2>
-            <p class="muted">La configuración guardada no está disponible o no conecta.
-            Indica los datos reales de tu servidor (no se asume localhost).</p>
+            <h2>Datos de la base de datos (paso de verificación)</h2>
+            <p class="muted">Confirma contra qué base de datos se ejecutará la actualización.
+            Los campos se pre-llenan desde la configuración guardada
+            (<?= up_e($configStatus) ?>); la contraseña nunca se guarda ni se muestra.
+            No se asume localhost.</p>
             <div class="row">
                 <div>
                     <label for="db_host">Servidor (host)</label>
-                    <input id="db_host" type="text" name="db_host" value="127.0.0.1" required>
+                    <input id="db_host" type="text" name="db_host" value="<?= up_e((string)($savedDb['host'] ?? '127.0.0.1')) ?>" required>
                 </div>
                 <div>
                     <label for="db_port">Puerto</label>
-                    <input id="db_port" type="number" name="db_port" value="3306">
+                    <input id="db_port" type="number" name="db_port" value="<?= (int)($savedDb['port'] ?? 3306) ?>">
                 </div>
             </div>
             <label for="db_name">Nombre de la base de datos *</label>
-            <input id="db_name" type="text" name="db_name" required>
+            <input id="db_name" type="text" name="db_name" value="<?= up_e((string)($savedDb['name'] ?? '')) ?>" required>
             <label for="db_user">Usuario *</label>
-            <input id="db_user" type="text" name="db_user" required>
-            <label for="db_pass">Contraseña</label>
-            <input id="db_pass" type="password" name="db_pass">
+            <input id="db_user" type="text" name="db_user" value="<?= up_e((string)($savedDb['user'] ?? '')) ?>" required>
+            <label for="db_pass">Contraseña (déjala vacía si tu usuario no tiene)</label>
+            <input id="db_pass" type="password" name="db_pass" autocomplete="current-password">
             <label for="table_prefix">Prefijo de tablas</label>
             <input id="table_prefix" type="text" name="table_prefix" value="<?= up_e($prefix) ?>">
             <label class="check">
                 <input type="checkbox" name="save_config" value="1">
                 Guardar estos datos en config/config.php
             </label>
-        </div>
-        <?php else: ?>
-        <div class="card">
-            <p>Se usará la configuración guardada (<?= up_e($configStatus) ?>).</p>
             <label class="check">
                 <input type="checkbox" name="force" value="1" <?= $upToDate ? 'checked' : '' ?>>
                 Forzar re-verificación del esquema aunque el sistema esté al día
             </label>
         </div>
-        <?php endif; ?>
 
         <button type="submit">Ejecutar actualización</button>
     </form>

@@ -16,7 +16,7 @@ If you would like to see a demo of its development, please click on [this link](
 **Friendly URLs + standalone updater:**
 
 - **Friendly URLs:** no more `index.php?r=...`. Each route declares its URL pattern in `routes.php` (e.g. `/article/{slug}`, `/downloads`, `/admin/articles`) and the new `App\Core\Url` class generates/resolves them honoring `base_url`. The legacy `?r=` format still works as an internal fallback (servers without `mod_rewrite`), but the UI never generates it.
-- **Standalone updater** (`/upgrade/index.php` or `php app/Actions/Upgrade/index.php`): runs **without depending on the system** (no bootstrap, themes or session). Compares installed vs code version, uses the saved DB config — and if it is missing/broken/unreachable it **asks for the database data** (host, port, name, user, password, prefix; it does not assume localhost). Applies the canonical schema idempotently and updates the version lock. Options: `--force`, `--save-config`, `--host=… --name=…` (non-interactive).
+- **Standalone updater** (`/upgrade/index.php` or `php app/Actions/Upgrade/index.php`): runs **without depending on the system** (no bootstrap, themes or session). Compares installed vs code version and, as a verification step, **always asks for the database data** (host, port, name, user, password, prefix; it does not assume localhost) — the saved config is only used for the status panel and form pre-fill (never the password). Applies the canonical schema idempotently and updates the version lock. Options: `--force`, `--save-config`, `--host=… --name=…` (non-interactive CLI; the CLI reuses the saved config when it works).
 - **Development server:** `php -S localhost:8000 router.php` (the included `router.php` mimics the `.htaccess` routing).
 
 Previous release (0.3.0) — **complete restructuring** based on the project guidelines (`Informacion.txt`), applying SOLID, KISS and DRY principles:
@@ -88,7 +88,7 @@ location / {
 
 # ⚙️ Requirements & installation
 
-- **PHP 8.0+** (tested up to 8.4) with `pdo_mysql`, `mbstring`, `iconv` and optionally `gd` (gallery thumbnails).
+- **PHP 8.0 – 8.6** (verified on 8.4.29, 8.5.14 and 8.6.1 — full end-to-end testing on 8.6; zero deprecations/warnings under `E_ALL` on all three) with `pdo_mysql`, `mbstring`, `iconv`, `fileinfo` and optionally `gd` (gallery thumbnails).
 - **MySQL/MariaDB** with InnoDB.
 - Apache with `mod_headers` (recommended) — the included `.htaccess` files apply security hardening.
 
@@ -106,8 +106,9 @@ location / {
 
 **Updating (upgrades):** after replacing the files with a new version, run the standalone
 updater at `/upgrade/index.php` (web) or `php app/Actions/Upgrade/index.php` (console).
-It works even if the system is broken: if the saved configuration is missing or does not
-connect, it asks for the database data (host, port, name, user, password, prefix).
+It works even if the system is broken: as a verification step it always asks for the
+database data (host, port, name, user, password, prefix — never assuming localhost);
+the saved configuration is only used for the status panel and form pre-fill.
 Delete or protect the `upgrade/` folder when you no longer need it.
 
 # 📋 License:

@@ -4,11 +4,13 @@
 
 - mod_rewrite in the root .htaccess (everything that is not a real file or directory goes to index.php; in subfolders, adjust RewriteBase) and router.php for development with "php -S localhost:8000 router.php".
 
-- Standalone updater: app/Actions/Upgrade (web /upgrade/index.php and console php app/Actions/Upgrade/index.php). It runs without depending on the system (no bootstrap, no themes, no session): compares the installed version (config/installed.lock) with the code version, connects using the saved configuration, and if it is missing, corrupted, or cannot connect, it asks for database data (host, port, name, user, password, prefix) without assuming localhost. It applies the canonical schema idempotently, warns if there are no users, and updates the version lock. Options: --force, --save-config, and --host=... --name=... etc. for non-interactive use.
+- Standalone updater: app/Actions/Upgrade (web /upgrade/index.php and console php app/Actions/Upgrade/index.php). It runs without depending on the system (no bootstrap, no themes, no session): compares the installed version (config/installed.lock) with the code version and, as a verification step, always asks for the database data (host, port, name, user, password, prefix) without assuming localhost; the saved configuration is only used for the status panel and form pre-fill (the CLI reuses it when it works). It applies the canonical schema idempotently, warns if there are no users, and updates the version lock. Options: --force, --save-config, and --host=... --name=... etc. for non-interactive use.
 
 - All views, themes, menus, and JavaScript now generate friendly URLs (comments via data-url, respecting base_url).
 
 - Test suite in tests/ (smoke.php without database, and cli_article.php for UTF-8 with a configured database).
+
+- PHP compatibility verified on 8.4, 8.5 and 8.6 (lint + core tests + zero deprecations/warnings under E_ALL); fileinfo added as a required extension (gallery MIME detection).
 
 0.3.0
 
