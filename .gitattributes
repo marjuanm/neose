@@ -1,31 +1,42 @@
-###############################################################################
 # neoSE - Git Attributes
-###############################################################################
 
 # All text files are stored as LF.
 * text=auto eol=lf
 
-###############################################################################
-# Source code files
-###############################################################################
+# Source code / text
+*.php          text eol=lf
+*.css          text eol=lf
+*.js           text eol=lf
+*.json         text
+*.sql          text
+*.md           text
+*.txt          text
+*.html         text
+*.xml          text
+*.svg          text
+.htaccess      text eol=lf
+.editorconfig  text
+.gitignore     text
+.gitattributes text
+CHANGELOG      text
+LICENSE        text
 
-*.css         text
-*.js          text
-*.json        text
-*.txt         text
-*.php         text
-*.gitignore   text
-*.gitattributes text
-*.editorconfig text
-LICENSE       text
-
-###############################################################################
 # Binaries
-###############################################################################
-
-*.zip         binary
-*.7z          binary
-*.gz          binary
-*.png         binary
-*.jpg         binary
-*.ico         binary
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.gif          binary
+*.webp         binary
+*.ico          binary
+*.zip          binary
+*.7z           binary
+*.gz           binary
+*.rar          binary
+*.pdf          binary
+*.woff         binary
+*.woff2        binary
+*.ttf          binary
+*.eot          binary
+*.mp3          binary
+*.mp4          binary
+*.wav          binary
