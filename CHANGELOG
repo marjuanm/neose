@@ -1,3 +1,45 @@
+0.4.0
+
+- Friendly URLs: the system is no longer accessed via index.php?r=.... Each route now declares its own URL pattern (example: /article/{slug}, /downloads, /admin/articles) in routes.php, and the new App\Core\Url class handles generation and resolution while respecting base_url. The legacy format ?r= remains as an internal fallback (for servers without mod_rewrite), but the interface never generates it.
+
+- mod_rewrite in the root .htaccess (everything that is not a real file or directory goes to index.php; in subfolders, adjust RewriteBase) and router.php for development with "php -S localhost:8000 router.php".
+
+- Standalone updater: app/Actions/Upgrade (web /upgrade/index.php and console php app/Actions/Upgrade/index.php). It runs without depending on the system (no bootstrap, no themes, no session): compares the installed version (config/installed.lock) with the code version and, as a verification step, always asks for the database data (host, port, name, user, password, prefix) without assuming localhost; the saved configuration is only used for the status panel and form pre-fill (the CLI reuses it when it works). It applies the canonical schema idempotently, warns if there are no users, and updates the version lock. Options: --force, --save-config, and --host=... --name=... etc. for non-interactive use.
+
+- All views, themes, menus, and JavaScript now generate friendly URLs (comments via data-url, respecting base_url).
+
+- Test suite in tests/ (smoke.php without database, and cli_article.php for UTF-8 with a configured database).
+
+- PHP compatibility verified on 8.4, 8.5 and 8.6 (lint + core tests + zero deprecations/warnings under E_ALL); fileinfo added as a required extension (gallery MIME detection).
+
+0.3.0
+
+- Complete restructuring based on the project guidelines in Informacion.txt (principles: SOLID, KISS, DRY).
+
+- New structure: app/ (Core, Controllers, Models, Actions), views/ (auth, site, dashboard, themes), install/.
+
+- New boot files: autoload.php (PSR-4 autoloader for App\), bootstrap.php, routes.php and a thin index.php acting solely as a front controller.
+
+- New Router (App\Core\Router) that controls routes.php; all missing routes have been registered: comment_add, admin_article_delete, downloads_upload, download_file, gallery_upload.
+
+- Migration from MySQLi to PDO with named placeholders and exception-based error handling (App\Core\Database).
+
+- Web installer at /install/index.php (code in app/Actions/Install): requirements check, database and table creation (canonical schema in app/Actions/Database/Schema.php), initial admin user, seed data and automatic generation of config/config.php.
+
+- Installation check on every launch: if neoSE is not installed, it redirects to /install/index.php.
+
+- Themes moved to views/themes/ with consistent resolution (Theme::view with fallback to "default" and null when it doesn't exist); shared views in views/auth, views/site, views/dashboard and views/errors.
+
+- Fixed: corrupted SQL in comments, upload paths (now content/uploads/ with automatic folder creation), undefined variables in downloads/gallery views, hardcoded theme (now in config), 404 with incorrect HTTP status.
+
+- Security: reinforced CSRF (rejects empty tokens), more robust sanitizeHtml (rewrites allowed tags, removes event handlers with or without quotes, blocks javascript:/data: URIs, rel=noopener on _blank), password change now requires the current password, admin deletion via POST with CSRF, sessions outside webroot, .htaccess that deny access to app/ and config/, denied direct access to downloads (served via PHP), active security headers in root .htaccess.
+
+- Fixed menubar: implemented drawMenubarfromID, corrected item role logic, safe URLs and targets with rel=noopener.
+
+- Fixed JS: comments built with textContent (no innerHTML) and defensive lightbox.
+
+- New .gitignore for PHP, corrected robots.txt, Version 0.3.0 as the single source of truth.
+
 0.2.3
 
 - Development has begun on the first additional theme ("community"), which is now functional; security fixes and enhancements have also been implemented.

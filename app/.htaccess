@@ -1,0 +1,10 @@
+# neoSE — Núcleo de la aplicación: acceso denegado por HTTP.
+# (El instalador se expone solo a través de /install/index.php, que lo incluye internamente.)
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
