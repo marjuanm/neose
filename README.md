@@ -11,15 +11,13 @@ neoSE is still in a very preliminary design phase (it's essentially non-function
 
 If you would like to see a demo of its development, please click on [this link](https://www.busquedaweb.com/demosweb/neose).
 
-# 🚀 Updates for the latest version (0.2.3):
+# 🚀 Updates for the latest version (0.2.4):
 
-In this version, the menu bar can now be generated from the database, laying the groundwork for creating menus dynamically (the goal is to achieve functionality similar to that offered by WordPress).
+We are back with a few minor improvements to the project: neoSE now includes a table to manage active plugins. When a plugin is installed, it is added to a list that tracks its status (active or inactive), version, and other relevant details.
 
-Several issues related to missing resources within the theme have been fixed, thereby strengthening the system's internal security. The database structure has also been added, enabling the system to be installed on any test server.
+neoSE now checks whether the path provided in the "r" parameter refers to an internal command or a plugin to be executed—using the aforementioned table—and loads the corresponding information.
 
-This is a temporary measure, as the database will ultimately be installed or updated via the system's own installer/updater tool rather than through a .SQL file—a feature already present in WordPress that provides significant flexibility during the system installation process.
-
-This version also introduces the first theme other than the default one: **"Community"**. Beyond offering a retro aesthetic, it serves to test the capabilities for creating customizable themes for neoSE—while simultaneously refining and improving that functionality.
+A very rudimentary translation system has also been implemented; for now, it is capable of displaying certain strings in Spanish (MX).
 
 # 📋 License:
 neoSE is distributed under the GPL-3 license but is provided "as is." Use it at your own risk; the author is not liable for data loss, file corruption, loss of profits, or any other consequences resulting from the use of this software.
