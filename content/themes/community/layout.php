@@ -1,8 +1,17 @@
 <?php
 
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: layout.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
+
+	*/
+
 	use Core\Auth;
 	use Core\Helpers;
 	use Core\Theme;
+	use Core\Lang;
 	use Core\Menubar;
 	use Core\Version;
 	
@@ -35,14 +44,13 @@
         echo Helpers::e($cleanTitle);
     
 		?></title>
-    <link rel="stylesheet" href="<?php 
-		
-			if(is_file(Theme::getCurrentThemePath()."/style.css"))
-				echo Theme::getCurrentThemePath()."/style.css"; 
-			else
-				echo "content/themes/default/style.css"; 		
-		
-		?>">
+    <?php
+			
+			$cssRel = Theme::getAssetPath("style.css");
+			$cssUrl = Helpers::url($cssRel);
+			
+		?>
+		<link rel="stylesheet" href="<?= Helpers::e($cssUrl) ?>">
 		<!-- Classic icon (.ico) -->
 		<link rel="icon" href="<?= Helpers::e(Helpers::url("favicon.ico")) ?>" sizes="any">
 		<!-- Several sizes -->
@@ -58,51 +66,35 @@
 </head>
 <body>
 
-<!-- Header -->
-<header class="navbar">
+	<!-- Header -->
+	<header class="navbar">
 		<div class="container nav-container">
-        <a href="<?= Helpers::e(Helpers::url("index.php?r=home")) ?>" class="brand"><img src="<?= Helpers::e(Helpers::url("assets/images/logo.png")) ?>" border="0" alt="Logo" style="height: 65px; width: auto;"></a>
+			<a href="<?= Helpers::e(Helpers::url("index.php?r=home")) ?>" class="brand"><img src="<?= Helpers::e(Helpers::url("assets/images/logo.png")) ?>" border="0" alt="Logo" style="height: 65px; width: auto;"></a>
         
-				<!-- Menubar -->
-				<button class="nav-toggle" id="navToggle" aria-label="Abrir menú" style="margin-bottom: 4px;">&#9776;</button>
-        <nav class="nav-menu" id="navMenu">
+			<!-- Menubar -->
+			<button class="nav-toggle" id="navToggle" aria-label="Abrir menú" style="margin-bottom: 4px;">&#9776;</button>
+      <nav class="nav-menu" id="navMenu">
 					
-					<?= Menubar::drawMenubarfromRole("primary") ?>
+				<?= Menubar::MenubarfromRole("primary") ?>
 					
-					<!-- Administrative menubar -->
-					<?php if(Auth::check()): ?>
-						<a href="<?= Helpers::e(Helpers::url("index.php?r=profile")) ?>" class="<?= $currentRoute === "profile" ? "active" : "" ?>">Perfil (<?= Helpers::e($username) ?>)</a>
-            <a href="<?= Helpers::e(Helpers::url("index.php?r=logout")) ?>" class="btn-outline">Salir</a>
-          <?php else: ?>
-            <a href="<?= Helpers::e(Helpers::url("index.php?r=login")) ?>" class="<?= $currentRoute === "login" ? "active" : "" ?>">Entrar</a>
-            <a href="<?= Helpers::e(Helpers::url("index.php?r=register")) ?>" class="<?= $currentRoute === "register" ? "active" : "" ?>">Registro</a>
-          <?php endif; ?>
-					<!-- Administrative menubar -->
+				<!-- Administrative menubar -->
+				<?php if(Auth::check()): ?>
+					<a href="<?= Helpers::e(Helpers::url("index.php?r=profile")) ?>" class="<?= $currentRoute === "profile" ? "active" : "" ?>"><?php echo Helpers::e(Lang::getTranslation("Profile")); ?> (<?= Helpers::e($username) ?>)</a>
+          <a href="<?= Helpers::e(Helpers::url("index.php?r=logout")) ?>" class="btn-outline"><?php echo Helpers::e(Lang::getTranslation("Sign out")); ?></a>
+        <?php else: ?>
+          <a href="<?= Helpers::e(Helpers::url("index.php?r=login")) ?>" class="<?= $currentRoute === "login" ? "active" : "" ?>"><?php echo Helpers::e(Lang::getTranslation("Sign in")); ?></a>
+          <a href="<?= Helpers::e(Helpers::url("index.php?r=register")) ?>" class="<?= $currentRoute === "register" ? "active" : "" ?>"><?php echo Helpers::e(Lang::getTranslation("Create account")); ?></a>
+        <?php endif; ?>
+				<!-- Administrative menubar -->
 					
-				</nav>
+			</nav>
 				<!-- Menubar -->
 
-				<!--<nav class="nav-menu" id="navMenu" style="padding-right: 20px;">
-            <a href="<?= Helpers::e(Helpers::url("index.php?r=home")) ?>" class="<?= $currentRoute === "home" ? "active" : "" ?>">Artículos</a>
-            <a href="<?= Helpers::e(Helpers::url("index.php?r=downloads")) ?>" class="<?= $currentRoute === "downloads" ? "active" : "" ?>">Descargas</a>
-            <a href="<?= Helpers::e(Helpers::url("index.php?r=gallery")) ?>" class="<?= $currentRoute === "gallery" ? "active" : "" ?>">Galería</a>
-            <?php if(Auth::isAdmin()): ?>
-                <a href="<?= Helpers::e(Helpers::url("index.php?r=admin_articles")) ?>" class="<?= $currentRoute === "admin_articles" ? "active" : "" ?>">Gestionar</a>
-            <?php endif; ?>
-            <?php if (Auth::check()): ?>
-                <a href="<?= Helpers::e(Helpers::url("index.php?r=profile")) ?>" class="<?= $currentRoute === "profile" ? "active" : "" ?>">Perfil (<?= Helpers::e($username) ?>)</a>
-                <a href="<?= Helpers::e(Helpers::url("index.php?r=logout")) ?>" class="btn-outline">Salir</a>
-            <?php else: ?>
-                <a href="<?= Helpers::e(Helpers::url("index.php?r=login")) ?>" class="<?= $currentRoute === "login" ? "active" : "" ?>">Entrar</a>
-                <a href="<?= Helpers::e(Helpers::url("index.php?r=register")) ?>" class="<?= $currentRoute === "register" ? "active" : "" ?>">Registro</a>
-            <?php endif; ?>
-        </nav>-->
-		
     </div>
-</header>
-<!-- Header -->
+	</header>
+	<!-- Header -->
 
-<main class="container main-content">
+	<main class="container main-content">
     <?php if ($flash): ?>
         <div class="alert alert-<?= Helpers::e($flash["type"]) ?>">
             <?= Helpers::e($flash["message"]) ?>
@@ -115,9 +107,9 @@
 		
 		<!-- render content -->
 		
-</main>
+	</main>
 
-<footer class="footer">
+	<footer class="footer">
     <div class="container">
         Powered by <strong>neoSE</strong> <?= Helpers::e(Version::getLastVersion()) ?><br>
         <p>&copy; <?php
@@ -128,17 +120,18 @@
             
         ?> neoSE &amp; contributors</p>
     </div>
-</footer>
+	</footer>
 
-<!-- Modal Lightbox para Galería -->
-<div class="lightbox" id="lightbox" aria-hidden="true">
+	<!-- Modal Lightbox para Galería -->
+	<div class="lightbox" id="lightbox" aria-hidden="true">
     <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar">&times;</button>
     <div class="lightbox-content">
         <img src="" alt="" id="lightboxImg">
         <p id="lightboxCaption"></p>
     </div>
-</div>
+	</div>
 
-<script src="<?= Helpers::e(Helpers::url("assets/js/app.js")) ?>"></script>
+	<script src="<?= Helpers::e(Helpers::url("assets/js/app.js")) ?>"></script>
+	
 </body>
 </html>

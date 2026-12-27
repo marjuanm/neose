@@ -1,9 +1,19 @@
 <?php
-declare(strict_types=1);
 
-return [
+  /*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: config.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
+
+	*/
+
+
+	declare(strict_types=1);
+
+	return [
     'app_name' => 'neoSE',
-    'tables_prefix' => '',
+		'tables_prefix' => '',
     'base_url' => '', // Empty autodetection or set '/neoSE'
     'db' => [
         'host' => '127.0.0.1', // Or localhost
@@ -19,4 +29,6 @@ return [
         'allowed_downloads' => ['zip', 'pdf', 'txt', 'rar', '7z', 'doc', 'docx', 'xls', 'xlsx'],
         'allowed_images'    => ['image/jpeg', 'image/png', 'image/webp']
     ]
-];
+	];
+	
+?>

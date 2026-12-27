@@ -100,19 +100,27 @@
     extract($vars, EXTR_SKIP);
     require $templatePath;
 	};
-
-	// 1. Explicit routes (actions, routes involving logic/database, or routes registered by plugins)
-	$router->register("login", [
-    "title"		=> "Iniciar Sesión - neoSE",
-    "handler" => static function (array &$ctx): void {
+	
+	// 1. Native actions - no require plugins installed already
+	if(trim($route) == "login" 
+		|| trim($route) == "register" 
+		|| trim($route) == "profile" 
+		|| trim($route) == "logout" 
+		|| trim($route) == "home" 
+	)
+	{
+		
+		$router->register("login", [
+			"title"		=> "Iniciar Sesión - neoSE",
+			"handler" => static function (array &$ctx): void {
 			
-      AuthModule::handleLogin();
-      if(Auth::check()) Helpers::redirect("home");
-      $ctx["pageTitle"] = "Iniciar Sesión - neoSE";
-      $ctx["view"]      = __DIR__."/views/login.php";
+				AuthModule::handleLogin();
+				if(Auth::check()) Helpers::redirect("home");
+				$ctx["pageTitle"] = "Iniciar Sesión - neoSE";
+				$ctx["view"]      = __DIR__."/views/login.php";
 				
-    },
-	]);
+			},
+		]);
 
 	$router->register("register", [
     "title"   => "Registro - neoSE",
@@ -148,65 +156,6 @@
     },
 	]);
 
-	$router->register("admin_articles", [
-    "title"   => "Gestión de Artículos - neoSE",
-    "handler" => static function (array &$ctx): void {
-        
-			if(!Auth::isAdmin()) Helpers::redirect("home");
-      if($_SERVER["REQUEST_METHOD"] === "POST") ArticleModule::createArticle();
-        
-      $ctx["categories"]  = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'article'");
-      $ctx["allArticles"] = Database::fetchAll("SELECT a.*, c.name AS category_name FROM {articles} a LEFT JOIN {categories} c ON a.category_id = c.id ORDER BY a.created_at DESC");
-      $ctx["view"] = Theme::getView("admin_articles.php", Theme::getCurrentThemeName());
-    
-		},
-	]);
-
-	$router->register("article", [
-    "handler" => static function (array &$ctx): void {
-        
-			$slug    = trim((string)($_GET["slug"] ?? ""));
-      $article = $slug !== "" ? ArticleModule::getBySlug($slug) : null;
-
-      if(!$article) 
-			{
-				
-				Helpers::setFlash("danger", "Artículo no encontrado.");
-        Helpers::redirect("home");
-        
-			}
-
-      $ctx["pageTitle"] = $article["title"]." - neoSE";
-      $ctx["article"]   = $article;
-      $ctx["comments"]  = ArticleModule::getComments((int)$article["id"]);
-      $ctx["view"]      = Theme::getView("article.php", Theme::getCurrentThemeName());
-    
-		},
-	]);
-
-	$router->register("downloads", [
-    "title"   => "Descargas - neoSE",
-    "handler" => static function (array &$ctx): void {
-        
-			//$ctx["categories"] = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'download'");
-      //$ctx["downloads"]  = DownloadModule::getAll();
-      $ctx["view"]       = Theme::getView("downloads.php", Theme::getCurrentThemeName());
-    
-		},
-
-	]);
-
-	$router->register("gallery", [
-    "title"   => "Galería - neoSE",
-    "handler" => static function (array &$ctx): void {
-        
-			//$ctx["categories"] = Database::fetchAll("SELECT * FROM {categories} WHERE type = 'gallery'");
-      //$ctx["items"]      = GalleryModule::getAll();
-      $ctx["view"]       = Theme::getView("gallery.php", Theme::getCurrentThemeName());
-    
-		},
-	]);
-
 	$router->register("home", [
     "handler" => static function (array &$ctx): void {
         
@@ -218,13 +167,51 @@
 			
     },
 	]);
+	
+	}
 
-	// 2. If the route is not explicitly registered, look for a theme view matching the route
+	// 2. Actions from plugins installed already
 	if(!$router->has($route)) 
 	{
-    
-		$themeView = Theme::getView($route.".php", Theme::getCurrentThemeName());
-    $ctx["view"] = ($themeView !== null && is_file($themeView)) ? $themeView : "home";
+
+		$exists = Database::fetchOne("
+			SELECT id FROM {plugins} WHERE slug = ? AND enable = 1 LIMIT 1", "s", [$route]
+		);
+		
+		if($exists) 
+		{
+			
+			$pluginsRoot = realpath(__DIR__."/content/plugins");
+			$pluginFile  = realpath(__DIR__."/content/plugins/".trim($route)."/index.php");
+
+			if(
+				$pluginsRoot !== false &&
+				$pluginFile !== false &&
+				str_starts_with($pluginFile, $pluginsRoot.DIRECTORY_SEPARATOR) &&
+				is_file($pluginFile)
+			)
+			{
+				
+				$themeView = $pluginFile;
+				$ctx["view"] = trim($themeView);
+				
+			}
+			else
+			{
+				
+				$themeView = Theme::getView("404.php", Theme::getCurrentThemeName());
+				$ctx["view"] = ($themeView !== null && is_file($themeView)) ? $themeView : "404";
+				
+			}
+			
+		}
+		else
+		{
+				
+			$themeView = Theme::getView("404.php", Theme::getCurrentThemeName());
+			$ctx["view"] = ($themeView !== null && is_file($themeView)) ? $themeView : "404";
+				
+		}	
 
 	}
 
@@ -233,7 +220,7 @@
 	{
     
 		if($router->has($route))
-        $router->dispatch($route, $ctx);
+      $router->dispatch($route, $ctx);
 
 	} 
 	catch(Throwable $e) 

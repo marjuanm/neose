@@ -1,5 +1,15 @@
 <?php
-use Core\Auth;
+
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: login.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
+
+	*/
+	
+	use Core\Auth;
+	
 ?>
 <div class="auth-wrapper">
     <div class="card">

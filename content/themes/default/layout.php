@@ -1,5 +1,13 @@
 <?php
 
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: layout.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
+
+	*/
+
 	use Core\Auth;
 	use Core\Helpers;
 	use Core\Theme;

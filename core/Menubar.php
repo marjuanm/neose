@@ -1,10 +1,19 @@
 <?php
 
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: Menubar.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
+
+	*/
+
 	declare(strict_types=1);
 	namespace Core;
 	
 	use Core\Auth;
 	use Core\Database;
+	use Core\Helpers;
 
 	class Menubar
 	{
@@ -12,70 +21,114 @@
 		/*
       Purpose: Show a menubar on the current theme.
     */
-    public static function drawMenubarfromID($id)
+    public static function MenubarfromID($id = 0): void
     {
-      
-    }
+			self::drawMenubar("id", (string)$id);
+		}
 		
 		/*
       Purpose: Show a menubar on the current theme.
     */
-    public static function drawMenubarfromRole($role = "primary")
+    public static function MenubarfromRole(string $role = "primary"): void
+		{
+			self::drawMenubar("role", $role);
+		}
+		
+		/*
+      Purpose: Show menu items list
+    */
+    private static function drawMenubar(string $mode, string $lookup): void
     {
-			
+        
 			$currentRoute = strtolower(trim((string)($_GET["r"] ?? "home")));
-			$currentRoute = preg_match("/^[a-z0-9_-]{1,64}$/", $currentRoute) ? $currentRoute : "home";
-			
-			$sql = "SELECT i.slug, i.title, ir.slug AS role, i.target, i.auth, i.url  
-			FROM 
-			((({menubar} AS mb INNER JOIN {menubar_role} AS mr ON mb.role=mr.id) 
-			LEFT JOIN {menubar_items} AS i ON mb.id=i.parent_id) 
-			LEFT JOIN {menubar_items_role} AS ir ON i.role=ir.id) 
-			WHERE mr.slug = 'primary' 
-			ORDER BY i.position ASC;";
-			
-			$menubar = Database::fetchAll($sql);
-			
-			foreach($menubar as $row) 
+      $currentRoute = preg_match("/^[a-z0-9_-]{1,64}$/", $currentRoute) ? $currentRoute : "home";
+
+      $baseSql = "SELECT i.slug, i.title, ir.slug AS role, i.target, i.auth, i.url
+        FROM ((({menubar} AS mb
+        INNER JOIN {menubar_role} AS mr ON mb.role = mr.id)
+        LEFT JOIN {menubar_items} AS i ON mb.id = i.parent_id)
+        LEFT JOIN {menubar_items_role} AS ir ON i.role = ir.id)";
+
+      if($mode === "id") 
 			{
 				
-				$itemSlug   = htmlspecialchars((string)($row["slug"] ?? ""), ENT_QUOTES, "UTF-8");
-				$itemTitle  = htmlspecialchars((string)($row["title"] ?? ""), ENT_QUOTES, "UTF-8");
-				$itemRole   = htmlspecialchars((string)($row["role"] ?? "other"), ENT_QUOTES, "UTF-8");
-				$itemAuth   = (int)($row["auth"] ?? 0);
-
-				$rawTarget  = (string)($row["target"] ?? "");
-				$itemTarget = in_array($rawTarget, ["_self", "_blank"], true) ? $rawTarget : "";
-
-				$rawUrl     = trim((string)($row["url"] ?? ""));
-				$scheme     = strtolower((string)parse_url($rawUrl, PHP_URL_SCHEME));
-				$safeUrl    = ($rawUrl === "" || in_array($scheme, ["http", "https", ""], true)) ? $rawUrl : "#";
-				$itemUrl    = htmlspecialchars($safeUrl, ENT_QUOTES, "UTF-8");
+				$sql = $baseSql . " WHERE mb.id = ? ORDER BY i.position ASC";
+				$type = "i";
+				$params = [(int)$lookup];
 				
-				if(trim($itemTitle) != "")
+			} 
+			else 
+			{
+				
+				$sql = $baseSql . " WHERE mr.slug = ? ORDER BY i.position ASC";
+        $type = "s";
+        $params = [$lookup];
+        
+			}
+
+      $menubar = Database::fetchAll($sql, $type, $params);
+
+      foreach($menubar as $row) 
+			{
+				
+				$itemTitle = trim((string)($row["title"] ?? ""));
+				if($itemTitle === "") continue;
+				
+				$itemAuth = (int)($row["auth"] ?? 0);
+				if($itemAuth !== 0 && !Auth::check()) continue;
+				
+				$itemRole = strtolower(trim((string)($row["role"] ?? "")));
+				if(!in_array($itemRole, ["action", "other", "custom_link"], true)) continue;
+				
+				$itemSlug = trim((string)($row["slug"] ?? ""));
+
+        $rawTarget  = trim((string)($row["target"] ?? ""));
+				$itemTarget = "";
+				
+				if($rawTarget !== "") 
 				{
-					//echo "itemrole=".$itemRole.", itemrole=".$itemRole."----";
-					if(strtolower(trim($itemRole)) == "action")
-						$slug = trim($itemSlug);
-					elseif(strtolower(trim($itemRole)) == "other")
-						$slug = trim($itemTarget);
-					else
-						$slug = trim($itemUrl);
 					
-					if($itemAuth == 0)
-						echo "<a href='".Helpers::e(Helpers::url("index.php?r=".trim($slug)))."' class='".($currentRoute === $itemSlug ? "active" : "")."'>".trim($itemTitle)."</a>";
-					else
-					{
-						
-						if(Auth::check())
-							echo "<a href='".Helpers::e(Helpers::url("index.php?r=".trim($slug)))."' class='".($currentRoute === $itemSlug ? "active" : "")."'>".trim($itemTitle)."</a>";
+					$parts = explode("/", trim($rawTarget, "/"));
+					$itemTarget = trim((string)end($parts));
 					
-					}
+				}
+
+        $targetAttr = "";
+				$activeClass = "";
+
+        if($itemRole === "custom_link") 
+				{
+					
+					$rawUrl = trim((string)($row["url"] ?? ""));
+					$scheme = strtolower((string)parse_url($rawUrl, PHP_URL_SCHEME));
+					
+					if($rawUrl === "" || !in_array($scheme, ["http", "https"], true))
+					  continue;
+					
+					$href = $rawUrl;
+					$targetAttr = " target='_blank' rel='noopener noreferrer'";
+					
+				} 
+				else 
+				{
+					
+					if($itemSlug === "") continue;
+					$relativeUrl = "index.php?r=" . urlencode($itemSlug);
+					
+					if($itemRole === "other" && $itemTarget !== "")
+					  $relativeUrl .= "&slug=" . urlencode($itemTarget);
+					
+					$href = Helpers::url($relativeUrl);
+					$activeClass = ($currentRoute === strtolower($itemSlug)) ? " class='active'" : "";
 					
 				}
 				
+				echo "<a href='" . Helpers::e($href) . "'" . $activeClass . $targetAttr . ">"
+          . Helpers::e($itemTitle)
+          . "</a>";
+					
 			}
-      
+			
     }
 
 	}

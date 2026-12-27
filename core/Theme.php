@@ -1,5 +1,13 @@
 <?php
 
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: Theme.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
+
+	*/
+
 	declare(strict_types=1);
 	namespace Core;
 
@@ -58,7 +66,7 @@
       $themeName = self::getCurrentThemeName();
       $baseDir = dirname(__DIR__);
 
-      $activeAsset = "content/themes/" .$themeName."/".$cleanAsset;
+      $activeAsset = "content/themes/".$themeName."/".$cleanAsset;
         
 			if($cleanAsset !== "" && is_file($baseDir."/".$activeAsset))
 			  return $activeAsset;

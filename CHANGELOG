@@ -1,10 +1,18 @@
+0.2.4
+
+- Strengthen the system's internal security.
+
+- The system now checks whether the parameter "r" is an internal command; if not, checks whether it an active plugin. If both checks fail, it will display the error module (404).
+
+- Implementation of a text translation module, with an initial integration for Spanish (MX). This development is still in a very preliminary stage.
+
+- Include the GPL license notice in all project files.
+
 0.2.3
 
 - Development has begun on the first additional theme ("community"), which is now functional; security fixes and enhancements have also been implemented.
 
 - Continued security improvements regarding the loading of non-existent modules; the "community" theme now features a 3-column, responsive layout.
-
-- Database tables are being created to support a menu system; these menus will be user-defined and can include items that link to blog posts, forum content, or custom URLs.
 
 - Bug fixes applied to the login function.
 

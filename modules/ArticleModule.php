@@ -1,16 +1,25 @@
 <?php
 
-declare(strict_types=1);
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: index.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
 
-namespace Modules;
+	*/
+	
+	declare(strict_types=1);
 
-use Core\Auth;
-use Core\Database;
-use Core\Helpers;
+	namespace Modules;
 
-class ArticleModule
-{
-    public static function getPublished(?int $categoryId = null): array
+	use Core\Auth;
+	use Core\Database;
+	use Core\Helpers;
+
+	class ArticleModule
+	{
+    
+		public static function getPublished(?int $categoryId = null): array
     {
         if ($categoryId) {
             return Database::fetchAll(

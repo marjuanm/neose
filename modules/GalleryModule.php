@@ -1,16 +1,24 @@
 <?php
 
-declare(strict_types=1);
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: GalleryModule.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
 
-namespace Modules;
+	*/
 
-use Core\Auth;
-use Core\Database;
-use Core\Helpers;
+	declare(strict_types=1);
+	namespace Modules;
 
-class GalleryModule
-{
-    public static function getAll(): array
+	use Core\Auth;
+	use Core\Database;
+	use Core\Helpers;
+
+	class GalleryModule
+	{
+    
+		public static function getAll(): array
     {
         return Database::fetchAll(
             'SELECT g.*, c.name AS category_name, u.username AS uploader
@@ -139,4 +147,7 @@ class GalleryModule
         imagedestroy($thumb);
         return $saved;
     }
-}
+
+	}
+	
+?>

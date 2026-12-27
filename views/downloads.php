@@ -1,6 +1,16 @@
 <?php
-use Core\Auth;
-use Core\Helpers;
+
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: downloads.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
+
+	*/
+	
+	use Core\Auth;
+	use Core\Helpers;
+	
 ?>
 <h1>Gestor de Descargas</h1>
 

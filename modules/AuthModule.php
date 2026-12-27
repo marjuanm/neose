@@ -1,15 +1,25 @@
 <?php
-declare(strict_types=1);
 
-namespace Modules;
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: AuthModule.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
 
-use Core\Auth;
-use Core\Database;
-use Core\Helpers;
+	*/
+	
+	declare(strict_types=1);
+	namespace Modules;
 
-class AuthModule
-{
-    public static function handleLogin(): void
+	use Core\Auth;
+	use Core\Database;
+	use Core\Helpers;
+	use Core\Lang;
+
+	class AuthModule
+	{
+    
+		public static function handleLogin(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return;
@@ -39,8 +49,9 @@ class AuthModule
         }
 
         Auth::loginUser($user);
-        Helpers::setFlash('success', 'Bienvenido de nuevo, ' . $user['username'] . '.');
-        Helpers::redirect('home');
+        Helpers::setFlash("success", Helpers::e(Lang::getTranslation("Welcome back")." ".$user["username"]."."));
+        Helpers::redirect("home");
+				
     }
 
     public static function handleRegister(): void
@@ -131,4 +142,7 @@ class AuthModule
         Helpers::setFlash('success', 'Perfil actualizado correctamente.');
         Helpers::redirect('profile');
     }
-}
+
+	}
+	
+?>

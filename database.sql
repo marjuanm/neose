@@ -168,6 +168,24 @@ CREATE TABLE IF NOT EXISTS `nse_menubar_items` (
     ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Table plugins
+CREATE TABLE IF NOT EXISTS `nse_plugins` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `author_id` INT UNSIGNED NULL DEFAULT NULL,
+  `slug` VARCHAR(220) NOT NULL,
+  `title` VARCHAR(150) NOT NULL,
+  `version` VARCHAR(30) NOT NULL DEFAULT '1.0.0',
+  `description` MEDIUMTEXT NOT NULL,
+  `enable` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_plugin_slug` (`slug`),
+  KEY `idx_author` (`author_id`),
+  CONSTRAINT `fk_plugins_author`
+    FOREIGN KEY (`author_id`) REFERENCES `nse_users` (`id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Initial user (Usuario Admin: admin / password)
 INSERT INTO `nse_users` (`username`, `email`, `password_hash`, `role`) VALUES
 ('admin', 'admin@neose.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
@@ -213,6 +231,16 @@ INSERT INTO `nse_menubar_items` (`parent_id`, `author_id`, `slug`, `title`, `rol
 (1, 1, 'links', 'Links', 1, 4, 0),
 (1, 1, 'members', 'Members', 1, 5, 0),
 (1, 1, 'search', 'Search', 1, 6, 0);
+
+-- Plugins data
+INSERT INTO `nse_plugins` (`author_id`, `slug`, `title`, `version`, `description`, `enable`) VALUES
+(1, 'blog', 'Blogs and media', '0.0.1', 'Publish articles and news in chronological order.', 1),
+(1, 'forums', 'Discussion forums', '0.0.1', 'Hierarchical forum system.', 1),
+(1, 'gallery', 'Images gallery', '0.0.1', 'Image gallery for managing self-hosted photo galleries and multimedia files.', 1),
+(1, 'downloads', 'Downloads', '0.0.1', 'A system for downloading files that are self-hosted and shared by members of the community.', 1),
+(1, 'links', 'Shared links', '0.0.1', 'A link-sharing system that allows community members to share links of interest.', 1),
+(1, 'members', 'Members', '0.0.1', 'List of members on the community.', 1),
+(1, 'search', 'Search', '0.0.1', 'Search module that allows you to select which part of the community search information.', 1);
 
 -- Halt delete role from menubar_role if is in use on menubar
 ALTER TABLE `nse_menubar`

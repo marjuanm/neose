@@ -1,12 +1,20 @@
 <?php
 
-declare(strict_types=1);
+	/*
+    neoSE is a complete rewrite of SePortal, recreating its functionality.
+    Original file name: Helpers.php
+		Copyright (C) 2026 neoSE & contributors.
+    Licensed under GPL-3.0, see the license file on the root project structure for more information.
 
-namespace Core;
+	*/
 
-class Helpers
-{
-    public static function e(?string $value): string
+	declare(strict_types=1);
+	namespace Core;
+
+	class Helpers
+	{
+    
+		public static function e(?string $value): string
     {
         return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
@@ -82,4 +90,7 @@ class Helpers
         }
         return null;
     }
-}
+
+	}
+	
+?>
