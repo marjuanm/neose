@@ -1,20 +1,41 @@
-# Build directories
-build/
-Build/
-build-*/
+# === neoSE .gitignore ===
 
-# Temporary files
-*.tmp
+# --- Configuración en tiempo de ejecución (la genera el instalador; contiene credenciales de BD)
+config/config.php
+config/installed.lock
+
+# --- Subidas de usuarios (el sistema crea las carpetas solo; se conservan los .htaccess)
+content/uploads/*
+!content/uploads/.htaccess
+!content/uploads/downloads/
+!content/uploads/downloads/.htaccess
+
+# --- Sesiones locales (carpeta legacy; desde v0.3 se usa el directorio temporal del sistema)
+sessions/
+
+# --- Logs y temporales
 *.log
+*.tmp
 *.bak
+*.old
 *.swp
+*~
 
-# vcpkg
-vcpkg_installed/
+# --- Dependencias (si se añade Composer en el futuro)
+vendor/
+composer.phar
 
-# debug information files
-*.dwo
+# --- Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
 
-# test output & cache
-Testing/
-.cache/
+# --- IDE / editores
+.idea/
+.vscode/
+*.sublime-*
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

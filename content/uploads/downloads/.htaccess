@@ -1,0 +1,11 @@
+# neoSE — Descargas: acceso denegado por completo.
+# Los archivos se sirven SIEMPRE vía PHP (index.php?r=download_file)
+# para respetar los niveles de acceso (public / registered).
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

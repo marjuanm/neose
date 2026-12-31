@@ -1,2 +1,15 @@
-# No listing directory
+# neoSE — Vistas y temas.
+# Los PHP se incluyen internamente desde la aplicación: nunca deben ejecutarse por URL.
+# Los estáticos (style.css de temas) sí deben ser públicos.
+
 Options -Indexes
+
+<FilesMatch "\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
